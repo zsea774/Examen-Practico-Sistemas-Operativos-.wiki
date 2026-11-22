@@ -1,28 +1,65 @@
-<html>
-<body>
-<!--StartFragment--><h1><span>Servicio 03 – Acceso Remoto SSH y Transferencia con SCP [Alcance diferenciado]</span></h1><h2><span>01. Arquitectura y Requisitos</span></h2><p><span>SSH (Secure Shell) es un protocolo que permite administrar servidores de forma remota mediante una conexión segura.</span></p><p><span>En esta práctica se configuró el servicio SSH en CentOS Stream 10, utilizando un puerto personalizado y restringiendo el acceso directo del usuario root.</span></p><p><strong><span>Datos de configuración:</span></strong></p>
-Parámetro | Valor
--- | --
-Sistema operativo | CentOS Stream 10
-Servicio | OpenSSH (sshd)
-Servidor | srv.interciclo
-Dirección IP | 192.168.1.59
-Dominio SSH | ssh.interciclo.lab
-Puerto SSH | 2222
-Usuario | acarmona
-Cliente remoto | MobaXterm (Windows)
+## 01. Arquitectura y Requisitos
 
-<p><strong><span>Alcance de la modalidad individual:</span></strong><span> se requiere demostrar el acceso remoto por SSH utilizando el nombre de dominio y el puerto personalizado. La transferencia de archivos mediante SCP corresponde al alcance diferenciado y no es obligatoria para esta modalidad.</span></p><h2><span>02. Despliegue y Configuración</span></h2><h3><span>Verificación del servicio SSH</span></h3><p><span>Se comprobó que el servicio SSH se encuentra activo y habilitado para iniciarse automáticamente.</span></p><pre><code><span>sudo systemctl status sshd --no-pager
-sudo systemctl is-enabled sshd</span></code></pre><h3><span>Respaldo del archivo de configuración</span></h3><p><span>Antes de realizar modificaciones, se respaldó el archivo principal de configuración de SSH.</span></p><pre><code><span>sudo mkdir -p /root/backups_interciclo
-sudo cp /etc/ssh/sshd_config /root/backups_interciclo/sshd_config.original</span></code></pre><h3><span>Configuración del puerto personalizado</span></h3><p><span>Se configuró el servicio SSH para utilizar el puerto </span><code><span>2222</span></code><span> en lugar del puerto predeterminado </span><code><span>22</span></code><span>.</span></p><p><span>Archivo de configuración:</span></p><pre><code><span>sudo nano /etc/ssh/sshd_config</span></code></pre><p><span>Parámetros principales:</span></p><pre><code><span>Port 2222
-PermitRootLogin no</span></code></pre><p><span>Se verificó la configuración efectiva mediante:</span></p><pre><code><span>sudo sshd -T | grep -E '^(port|permitrootlogin|passwordauthentication) '</span></code></pre><p><span>Los valores comprobados fueron:</span></p><pre><code><span>port 2222
-permitrootlogin no
-passwordauthentication yes</span></code></pre><h3><span>Validación de la configuración</span></h3><p><span>Se comprobó la sintaxis del archivo de configuración y se recargó el servicio SSH.</span></p><pre><code><span>sudo sshd -t
-sudo systemctl reload sshd</span></code></pre><h2><span>03. Seguridad: SELinux y Firewall</span></h2><h3><span>Configuración de SELinux</span></h3><p><span>Se comprobó que SELinux reconoce el puerto personalizado </span><code><span>2222</span></code><span> como un puerto permitido para SSH.</span></p><pre><code><span>sudo semanage port -l | grep ssh_port_t</span></code></pre><p><span>Resultado obtenido:</span></p><pre><code><span>ssh_port_t    tcp    2222, 22</span></code></pre><h3><span>Configuración del firewall</span></h3><p><span>Se verificó que el firewall permite las conexiones SSH mediante el puerto </span><code><span>2222/tcp</span></code><span>.</span></p><pre><code><span>sudo firewall-cmd --list-all</span></code></pre><p><span>En la configuración se observó el puerto:</span></p><pre><code><span>ports: 2222/tcp</span></code></pre><h3><span>Restricción del usuario root</span></h3><p><span>Por seguridad, se deshabilitó el acceso remoto directo del usuario root.</span></p><pre><code><span>sudo sshd -T | grep permitrootlogin</span></code></pre><p><span>Resultado:</span></p><pre><code><span>permitrootlogin no</span></code></pre><h2><span>04. Pruebas de Aceptación y Troubleshooting</span></h2><h3><span>Prueba de conexión remota</span></h3><p><span>Se realizó una conexión desde Windows utilizando MobaXterm con los siguientes datos:</span></p><ul><li><p><strong><span>Servidor:</span></strong><span> </span><code><span>ssh.interciclo.lab</span></code></p></li><li><p><strong><span>Puerto:</span></strong><span> </span><code><span>2222</span></code></p></li><li><p><strong><span>Usuario:</span></strong><span> </span><code><span>acarmona</span></code></p></li></ul><p><span>Una vez establecida la conexión, se ejecutaron los siguientes comandos:</span></p><pre><code><span>whoami
-hostname
-echo $SSH_CONNECTION</span></code></pre><p><span>La conexión permitió comprobar que el usuario ingresó correctamente al servidor mediante el puerto personalizado.</span></p><h3><span>Evidencia 1. Configuración de SSH</span></h3><pre><code><span>sudo sshd -T | grep -E '^(port|permitrootlogin|passwordauthentication) '
-sudo semanage port -l | grep ssh_port_t</span></code></pre><p><strong><span>Descripción de la captura:</span></strong></p><p><span>Se verificó que SSH utiliza el puerto </span><code><span>2222</span></code><span>, que el acceso directo del usuario root está deshabilitado y que SELinux reconoce el puerto configurado.</span></p><p><em><span>Insertar aquí la captura de la configuración de SSH.</span></em></p><h3><span>Evidencia 2. Conexión remota exitosa</span></h3><pre><code><span>whoami
-hostname
-echo $SSH_CONNECTION</span></code></pre><p><strong><span>Descripción de la captura:</span></strong></p><p><span>Se comprobó el acceso remoto desde MobaXterm utilizando el dominio </span><code><span>ssh.interciclo.lab</span></code><span> y el puerto </span><code><span>2222</span></code><span>, verificando la identidad del usuario y los datos de la conexión.</span></p><p><em><span>Insertar aquí la captura de MobaXterm con la sesión SSH conectada.</span></em></p><h3><span>Problema encontrado y solución</span></h3><p><span>Durante la verificación de seguridad se detectó que un archivo adicional de configuración SSH permitía el acceso directo del usuario root, a pesar de que se había configurado su restricción.</span></p><p><strong><span>Solución aplicada:</span></strong></p><p><span>Se corrigió la configuración adicional para impedir el acceso directo del usuario root. Posteriormente, se validó la sintaxis, se recargó el servicio y se comprobó que la configuración efectiva mostraba:</span></p><pre><code><span>permitrootlogin no</span></code></pre><h2><span>05. Resultado Final</span></h2><p><span>Se implementó correctamente el acceso remoto mediante SSH en CentOS Stream 10, utilizando el dominio </span><code><span>ssh.interciclo.lab</span></code><span> y el puerto personalizado </span><code><span>2222</span></code><span>.</span></p><p><span>También se verificaron las reglas de seguridad del firewall, la autorización del puerto en SELinux y la restricción del acceso directo del usuario root.</span></p><p><span>Finalmente, se comprobó una conexión exitosa desde MobaXterm, cumpliendo los requisitos establecidos para la modalidad individual.</span></p><!--EndFragment-->
-</body>
-</html>
+SSH (Secure Shell) es un protocolo que permite acceder y administrar servidores de manera remota mediante conexiones seguras.
+
+En esta práctica se implementó el servicio SSH en CentOS Stream 10, utilizando un puerto personalizado para el acceso remoto y restringiendo el ingreso directo del usuario root.
+
+**Características del servidor:**
+
+1. - **Sistema operativo:** CentOS Stream 10
+2. - **Servicio:** OpenSSH
+3. - **Nombre del servidor:** srv.interciclo
+4. - **Dirección IP:** 192.168.1.59
+5. - **Dominio:** ssh.interciclo.lab
+6. - **Puerto personalizado:** 2222
+7. - **Usuario:** acarmona
+8. - **Cliente remoto:** MobaXterm desde Windows
+
+Para la modalidad individual se requiere comprobar la conexión SSH mediante el dominio y el puerto personalizado. La transferencia de archivos mediante SCP no es obligatoria.
+
+## 02. Despliegue y Configuración
+
+### Instalación y verificación del servicio
+
+Se verificó que el servicio SSH estuviera disponible, activo y habilitado para iniciarse automáticamente con el sistema operativo.
+
+### Respaldo de la configuración
+
+Antes de realizar modificaciones, se respaldó el archivo principal de configuración de SSH en el directorio /root/backups_interciclo/, con la finalidad de conservar una copia de seguridad.
+
+### Configuración del puerto SSH
+
+Se modificó la configuración del servicio para utilizar el puerto 2222 en lugar del puerto predeterminado 22.
+
+También se deshabilitó el acceso remoto directo del usuario root, permitiendo la administración mediante un usuario autorizado.
+
+Posteriormente, se verificó la configuración efectiva y se recargó el servicio para aplicar los cambios.
+
+## 03. Seguridad: SELinux y Firewall
+
+### Configuración de SELinux
+
+Se comprobó que SELinux reconoce el puerto 2222 como un puerto autorizado para el servicio SSH, permitiendo su funcionamiento bajo las políticas de seguridad del sistema.
+
+### Configuración del firewall
+
+Se verificó que el firewall permite las conexiones entrantes mediante el puerto 2222/TCP, necesario para establecer conexiones remotas al servidor.
+
+### Restricción del usuario root
+
+Se comprobó que el acceso remoto directo del usuario root se encuentra deshabilitado, mejorando la seguridad del servidor.
+
+## 04. Pruebas de Aceptación y Troubleshooting
+
+### Verificación de la configuración SSH
+
+Se comprobó que el servicio utiliza correctamente el puerto personalizado 2222 y que el acceso directo del usuario root está restringido.
+
+<img width="485" height="98" alt="image" src="https://github.com/user-attachments/assets/df5f11a9-05db-43b2-8f15-f62f996fe905" />
+
+
+Se verificó la configuración del puerto 2222, la restricción del usuario root y la autorización del puerto mediante SELinux.
+
+<img width="633" height="422" alt="image" src="https://github.com/user-attachments/assets/a2f84a4e-fd9e-43fe-94c1-b8ea82320d02" />
+
+<img width="326" height="112" alt="image" src="https://github.com/user-attachments/assets/f25a2bb6-be18-4819-870c-eff9ccb43633" />
