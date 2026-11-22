@@ -24,4 +24,4 @@ La prueba se completó correctamente, obteniendo 10 paquetes enviados, 10 recibi
 
 **Resultado de la prueba:**
 
-*Insertar aquí la captura del ping de 10 paquetes realizado en MobaXterm.*
+<img width="395" height="152" alt="image" src="https://github.com/user-attachments/assets/8224ac69-afaf-4c10-bd0a-539fced4bb2d" />
