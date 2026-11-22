@@ -712,4 +712,20 @@ Resultado:
 ```text
 srv.interciclo
 ```
+Se comprobó la identificación del servidor, su dirección IP y el funcionamiento de los servicios DNS, Apache y SSH, verificando la resolución de nombres y la respuesta del servidor web.
 
+<img width="455" height="203" alt="image" src="https://github.com/user-attachments/assets/a6a55457-f7f5-4a9a-b9f9-342f958da19f" />
+
+Se verificó la configuración de seguridad del servidor, incluyendo el puerto SSH personalizado, las reglas del firewall, el estado de SELinux y los respaldos de los archivos de configuración.
+
+<img width="482" height="238" alt="image" src="https://github.com/user-attachments/assets/8f690fb8-22a4-475a-bf8b-587eae459061" />
+
+Puerto personalizado mediante conexión en MobaXterm
+<img width="631" height="416" alt="image" src="https://github.com/user-attachments/assets/d41276c1-e503-42c8-9ab1-7e2257f64305" />
+
+Pagina de prueba con mis credenciales y logo institucional 
+<img width="631" height="438" alt="image" src="https://github.com/user-attachments/assets/bced5614-ec6d-43df-9427-a2c928d0376b" />
+
+Prueba de 10 paquetes mediante ping a ping -c 10 google.com
+
+<img width="497" height="206" alt="image" src="https://github.com/user-attachments/assets/2a32acb2-074b-4e9a-957a-8ed02a072738" />
