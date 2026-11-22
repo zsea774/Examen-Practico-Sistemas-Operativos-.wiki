@@ -1,5 +1,3 @@
-# 2.2 Gestión de Respaldos (Buenas Prácticas)
-
 **Creación de copias de seguridad:**
 
 Antes de realizar modificaciones en los archivos de configuración de los servicios DNS, Apache y SSH, se realizaron copias de seguridad para evitar la pérdida de información y poder recuperar las configuraciones anteriores en caso de algún error.
